@@ -12,7 +12,7 @@ class OpenWeatherService
             'q' => $city . ',FR',
             'appid' => config('services.openweather.key'),
             'units' => 'metric',
-            'lang' => 'fr',
+            'lang' => 'en',
         ]);
 
         $response->throw();
@@ -59,7 +59,7 @@ class OpenWeatherService
             'lon' => $longitude,
             'appid' => config('services.openweather.key'),
             'units' => 'metric',
-            'lang' => 'fr',
+            'lang' => 'en',
         ]);
 
         $response->throw();
@@ -75,7 +75,7 @@ class OpenWeatherService
             'lon' => $longitude,
             'appid' => config('services.openweather.key'),
             'units' => 'metric',
-            'lang' => 'fr',
+            'lang' => 'en',
         ]);
 
         $response->throw();
@@ -126,6 +126,31 @@ class OpenWeatherService
         }
 
         return $dailyForecast;
+    }
+
+    public function getCityByCoordinates(float $latitude, float $longitude): ?array
+    {
+        $response = Http::get('https://api.openweathermap.org/geo/1.0/reverse', [
+            'lat' => $latitude,
+            'lon' => $longitude,
+            'limit' => 1,
+            'appid' => config('services.openweather.key'),
+        ]);
+
+        $response->throw();
+
+        $cities = $response->json();
+
+        if (empty($cities)) {
+            return null;
+        }
+
+        return [
+            'name' => $cities[0]['name'],
+            'country' => $cities[0]['country'],
+            'latitude' => $cities[0]['lat'],
+            'longitude' => $cities[0]['lon'],
+        ];
     }
 
 
